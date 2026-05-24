@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolcka Petróleo - Intranet Corporativa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen relative">
+
+    <!-- ==================== PANTALLA 1: SELECCIÓN DE ROL ==================== -->
+    <div id="screen-role-selector" class="flex flex-col items-center justify-center min-h-screen p-4">
+        <div class="text-center mb-8">
+            <img src="Rolcka web - Módulos white copia 6.png" alt="Rolcka Petróleo">
+            <p class="text-amber-500 font-medium tracking-widest text-xs uppercase mt-1">Intranet de Gestión Operativa</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
+            <!-- Tarjeta Operario -->
+            <button onclick="switchRole('operario')" class="flex flex-col items-center p-6 bg-slate-800 rounded-2xl border-2 border-slate-700 hover:border-amber-500 transition-all text-center group cursor-pointer shadow-xl">
+                <div class="p-4 bg-slate-700 text-amber-500 rounded-full group-hover:bg-amber-500 group-hover:text-slate-900 transition-all mb-4">
+                    <i data-lucide="hard-hat" class="w-10 h-10"></i>
+                </div>
+                <span class="text-xl font-bold block text-white">Vista Operario (Taller)</span>
+                <span class="text-sm text-slate-400 mt-1">Proyectos, observaciones, pedido múltiple de materiales y cronómetro.</span>
+            </button>
+
+            <!-- Tarjeta Encargado -->
+            <button onclick="switchRole('encargado')" class="flex flex-col items-center p-6 bg-slate-800 rounded-2xl border-2 border-slate-700 hover:border-amber-500 transition-all text-center group cursor-pointer shadow-xl">
+                <div class="p-4 bg-slate-700 text-amber-500 rounded-full group-hover:bg-amber-500 group-hover:text-slate-900 transition-all mb-4">
+                    <i data-lucide="briefcase" class="w-10 h-10"></i>
+                </div>
+                <span class="text-xl font-bold block text-white">Vista Encargado (Oficina)</span>
+                <span class="text-sm text-slate-400 mt-1">Proyectos operativos/admin, control de estanqueidad, gráficos e historial.</span>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ==================== PANTALLA 2: VISTA OPERARIO (MOBILE-FIRST) ==================== -->
+    <div id="screen-operario" class="hidden max-w-md mx-auto min-h-screen bg-slate-950 flex flex-col shadow-2xl relative">
+        <!-- Header -->
+        <header class="bg-slate-900 p-4 border-b border-slate-800 flex justify-between items-center sticky top-0 z-10">
+            <div class="flex items-center gap-2">
+                <span class="font-black text-amber-500 tracking-wider text-sm">ROLCKA</span>
+                <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">Taller</span>
+            </div>
+            <button onclick="logout()" class="p-2 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <!-- Cuerpo de pantallas internas del operario -->
+        <main id="op-content-area" class="p-4 flex-1 space-y-6 overflow-y-auto pb-24">
+            
+            <!-- SUB-PANTALLA: FICHAR Y MATERIALES -->
+            <div id="op-sub-home" class="space-y-6">
+
+                <!-- NOVEDAD: PROYECTOS EN CURSO Y REPORTE DE OBSERVACIONES -->
+                <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-500 flex items-center gap-2">
+                        <i data-lucide="trello" class="w-4 h-4"></i> Proyectos en Curso (Taller)
+                    </h3>
+                    <div class="space-y-2.5">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span onclick="openEquipmentHistory('PILETA-102')" class="text-xs font-bold text-amber-400 underline cursor-pointer">PILETA-102</span>
+                                <span class="text-[9px] bg-red-500/10 text-red-400 border border-red-500/20 px-1.5 py-0.5 rounded font-bold">MUY ALTA</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="obs-102" placeholder="Dejar observación (ej: Falta material)..." class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs flex-1 text-white focus:outline-none">
+                                <button onclick="reportarObs('PILETA-102', 'obs-102')" class="bg-amber-500 text-slate-950 text-[10px] font-bold px-2.5 rounded-lg cursor-pointer">Enviar</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span onclick="openEquipmentHistory('CISTERNA-05')" class="text-xs font-bold text-amber-400 underline cursor-pointer">CISTERNA-05</span>
+                                <span class="text-[9px] bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 px-1.5 py-0.5 rounded font-bold">MEDIA</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="obs-05" placeholder="Dejar observación o aviso..." class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs flex-1 text-white focus:outline-none">
+                                <button onclick="reportarObs('CISTERNA-05', 'obs-05')" class="bg-amber-500 text-slate-950 text-[10px] font-bold px-2.5 rounded-lg cursor-pointer">Enviar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CRONÓMETRO DE FABRICACIÓN -->
+                <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-500 flex items-center gap-2">
+                        <i data-lucide="clock" class="w-4 h-4"></i> Control de Fabricación
+                    </h3>
+                    <select id="op-equipo-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none">
+                        <option value="PILETA-102">PILETA-102 (En proceso)</option>
+                        <option value="CISTERNA-05">CISTERNA-05 (Diseño)</option>
+                    </select>
+                    <div class="bg-slate-950 rounded-xl p-3 text-center border border-slate-800">
+                        <span id="op-status-text" class="text-[9px] text-slate-500 font-bold block tracking-widest mb-1">PAUSADO</span>
+                        <span id="op-timer" class="text-2xl font-mono font-bold text-slate-400">02:15:40</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="btn-start" onclick="toggleTimer(true)" class="bg-emerald-600 font-bold text-white py-2 rounded-xl text-xs cursor-pointer">Iniciar</button>
+                        <button id="btn-stop" onclick="toggleTimer(false)" class="bg-slate-800 text-slate-500 font-bold py-2 rounded-xl text-xs cursor-not-allowed" disabled>Pausar</button>
+                    </div>
+                </div>
+                
+                <!-- NOVEDAD: PEDIDO MULTIPLE DE MATERIALES -->
+                <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-4">
+                    <h3 class="text-md font-bold text-slate-200 flex items-center gap-2 uppercase tracking-wider text-xs text-amber-500">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i> Pedido Múltiple de Materiales
+                    </h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-[10px] text-slate-400 font-bold block mb-1">Equipo Destino:</label>
+                            <input type="text" id="mat-destino-multi" placeholder="Ej: PILETA-102" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none">
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+                            <p class="text-[10px] font-bold text-slate-400">Cargar Material a la Lista:</p>
+                            <div class="flex gap-2">
+                                <input type="text" id="input-item-nom" placeholder="Material (Ej: Bridas)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none">
+                                <input type="text" id="input-item-qty" placeholder="Cant." class="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none text-center">
+                                <button type="button" onclick="addItemAList()" class="bg-slate-800 text-amber-500 px-2.5 rounded-lg font-bold text-sm">+</button>
+                            </div>
+                            <ul id="lista-materiales-op" class="text-xs text-slate-300 space-y-1 pt-1 max-h-24 overflow-y-auto">
+                                <li class="text-slate-500 italic text-[11px]">Lista vacía. Agrega materiales arriba.</li>
+                            </ul>
+                        </div>
+                        <button onclick="enviarPedidoAgrupado()" class="w-full bg-amber-500 text-slate-950 font-bold py-3 rounded-xl text-sm cursor-pointer flex justify-center items-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i> Enviar Pedido Completo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-PANTALLA: CONVERSACIONES (CHAT) -->
+            <div id="op-sub-chat" class="hidden flex flex-col h-[65vh] bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+                <div class="p-3 bg-slate-800 border-b border-slate-700 flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+                    <span class="text-xs font-bold tracking-wider uppercase text-slate-300">Canal Central: Fábrica & Oficina</span>
+                </div>
+                <div id="chat-box-op" class="flex-1 p-3 space-y-3 overflow-y-auto text-xs">
+                    <div class="bg-slate-800 p-2 rounded-xl max-w-[85%]">
+                        <p class="font-bold text-amber-400">Ing. Raúl (Encargado)</p>
+                        <p class="text-slate-300 mt-0.5">Muchachos, recuerden registrar bien las horas en la pileta #102, el cliente de YPF necesita la estimación exacta para el viernes.</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 p-2 rounded-xl max-w-[85%] ml-auto text-right">
+                        <p class="font-bold text-blue-400">Tú (Juan)</p>
+                        <p class="text-slate-300 mt-0.5">Listo jefe, ahí mandé también el pedido de electrodos que nos están faltando.</p>
+                    </div>
+                </div>
+                <div class="p-2 border-t border-slate-800 bg-slate-950 flex gap-2">
+                    <input type="text" id="chat-input-op" placeholder="Escribir mensaje..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-xs text-white focus:outline-none">
+                    <button onclick="enviarMensaje('op')" class="bg-amber-500 text-slate-950 p-2.5 rounded-xl cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Nav bar inferior fija para mobile -->
+        <nav class="absolute bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 h-16 grid grid-cols-2">
+            <button onclick="toggleOpSubView('home')" id="nav-op-home" class="flex flex-col items-center justify-center text-amber-500 cursor-pointer">
+                <i data-lucide="panels-top-left" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Gestión</span>
+            </button>
+            <button onclick="toggleOpSubView('chat')" id="nav-op-chat" class="flex flex-col items-center justify-center text-slate-400 cursor-pointer">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Conversaciones</span>
+            </button>
+        </nav>
+    </div>
+
+
+    <!-- ==================== PANTALLA 3: VISTA ENCARGADO (DESKTOP) ==================== -->
+    <div id="screen-encargado" class="hidden min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-amber-500/10 text-amber-500 rounded-xl">
+                    <i data-lucide="drilling-rig" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <img src="Rolcka web - Módulos white copia 6.png" style="height: 60px;" alt="Rolcka Logo">
+                </div>
+            </div>
+            <button onclick="logout()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 cursor-pointer">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Salir al Menú
+            </button>
+        </header>
+
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-slate-900/50 border-r border-slate-800 p-4 space-y-1.5 hidden md:block">
+                <button onclick="switchTab('tab-proyectos-operativos')" class="nav-tab w-full flex items-center gap-3 px-4 py-3 bg-amber-500 text-slate-950 rounded-xl font-bold text-left text-sm cursor-pointer" data-target="tab-proyectos-operativos">
+                    <i data-lucide="factory" class="w-4 h-4"></i> Proyectos Operativos
+                </button>
+                <button onclick="switchTab('tab-proyectos-admin')" class="nav-tab w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-medium text-left text-sm cursor-pointer" data-target="tab-proyectos-admin">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i> Proyectos Admin
+                </button>
+                <button onclick="switchTab('tab-equipos')" class="nav-tab w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-medium text-left text-sm cursor-pointer" data-target="tab-equipos">
+                    <i data-lucide="truck" class="w-4 h-4"></i> Flota Alquiler / Venta
+                </button>
+                <button onclick="switchTab('tab-materiales-enc')" class="nav-tab w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-medium text-left text-sm cursor-pointer" data-target="tab-materiales-enc">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i> Pedidos Materiales
+                    <span id="badge-pedidos-enc" class="ml-auto bg-amber-500 text-slate-950 text-xs px-2 py-0.5 rounded-full font-bold">1</span>
+                </button>
+                <button onclick="switchTab('tab-graficos')" class="nav-tab w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-medium text-left text-sm cursor-pointer" data-target="tab-graficos">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Reportes y Gráficos
+                </button>
+                <button onclick="switchTab('tab-conversaciones-enc')" class="nav-tab w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-medium text-left text-sm cursor-pointer" data-target="tab-conversaciones-enc">
+                    <i data-lucide="message-square" class="w-4 h-4"></i> Conversaciones
+                </button>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-6 overflow-y-auto space-y-6">
+
+                <!-- ALERTA VENCIMIENTO DE ALQUILER -->
+                <div class="bg-red-500/10 border-l-4 border-red-500 p-4 rounded-xl flex items-start gap-4 shadow-lg">
+                    <div class="p-2 bg-red-500/20 text-red-400 rounded-lg shrink-0">
+                        <i data-lucide="bell" class="w-4 h-4 animate-bounce"></i>
+                    </div>
+                    <div class="flex-1 text-xs md:text-sm">
+                        <h4 class="font-bold text-red-400">Aviso Automático: Vencimiento de Alquiler</h4>
+                        <p class="text-slate-300 mt-0.5">El contrato de alquiler de la <strong onclick="openEquipmentHistory('PILETA-102')" class="text-amber-400 underline cursor-pointer">PILETA-102</strong> asignada a la empresa <strong>YPF S.A.</strong> en la locación <strong>Añelo (Vaca Muerta)</strong> finaliza en 15 días. Es necesario consultar renovación de contrato.</p>
+                    </div>
+                    <button class="bg-red-500 text-slate-950 font-black text-xs px-3 py-2 rounded-lg cursor-pointer shrink-0">Consultar Empresa</button>
+                </div>
+
+                <!-- NOVEDAD: PROYECTOS OPERATIVOS -->
+                <section id="tab-proyectos-operativos" class="tab-content space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-xl font-bold flex items-center gap-2 text-white"><i data-lucide="factory" class="text-amber-500 w-5 h-5"></i> Proyectos Operativos (Taller Metalúrgico)</h2>
+                    </div>
+
+                    <!-- Gantt Reducido de Control -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl overflow-x-auto">
+                        <div class="grid grid-cols-12 gap-2 text-center text-[10px] font-bold text-slate-500 border-b border-slate-800 pb-2 min-w-[500px]">
+                            <div class="col-span-4 text-left">Equipo</div>
+                            <div class="col-span-8">Progreso Estimado</div>
+                        </div>
+                        <div class="grid grid-cols-12 gap-2 items-center text-xs min-w-[500px] mt-2">
+                            <div class="col-span-4 font-bold text-slate-300">PILETA-102</div>
+                            <div class="col-span-8 h-4 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                <div class="w-[75%] h-full bg-amber-500"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs md:text-sm">
+                                <thead class="bg-slate-800/50 border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[11px] font-semibold">
+                                    <tr>
+                                        <th class="p-4">Equipo / Proyecto</th>
+                                        <th class="p-4">Responsable</th>
+                                        <th class="p-4">Prioridad</th>
+                                        <th class="p-4">Fecha Fin Est.</th>
+                                        <th class="p-4">Estado</th>
+                                        <th class="p-4">Observaciones del Taller</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    <tr>
+                                        <td class="p-4"><span onclick="openEquipmentHistory('PILETA-102')" class="font-mono font-bold text-amber-400 border-b border-dashed border-amber-500 cursor-pointer">PILETA-102</span></td>
+                                        <td class="p-4">Juan Pérez</td>
+                                        <td class="p-4"><span class="bg-red-500/10 text-red-400 border border-red-500/30 px-2 py-0.5 rounded text-[10px] font-bold">MUY ALTA</span></td>
+                                        <td class="p-4 font-mono text-slate-300">12/06/2026</td>
+                                        <td class="p-4"><span id="enc-op-badge" class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded text-xs font-bold uppercase">Pausado</span></td>
+                                        <td class="p-4 text-slate-300 font-medium italic text-amber-400" id="admin-obs-text-PILETA-102">A la espera de que llegue la chapa para piso.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4"><span onclick="openEquipmentHistory('CISTERNA-05')" class="font-mono font-bold text-amber-400 border-b border-dashed border-amber-500 cursor-pointer">CISTERNA-05</span></td>
+                                        <td class="p-4">Carlos Rodríguez</td>
+                                        <td class="p-4"><span class="bg-yellow-500/10 text-yellow-400 border border-yellow-500/30 px-2 py-0.5 rounded text-[10px] font-bold">MEDIA</span></td>
+                                        <td class="p-4 font-mono text-slate-300">05/07/2026</td>
+                                        <td class="p-4"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-xs font-bold uppercase">En Proceso</span></td>
+                                        <td class="p-4 text-slate-400" id="admin-obs-text-CISTERNA-05">Estructura base aprobada por ingeniería.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOVEDAD: PROYECTOS ADMINISTRATIVOS -->
+                <section id="tab-proyectos-admin" class="tab-content hidden space-y-4">
+                    <h2 class="text-xl font-bold text-white">Proyectos y Tareas Administrativas</h2>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <table class="w-full text-left border-collapse text-xs md:text-sm">
+                            <thead class="bg-slate-800/50 border-b border-slate-800 text-slate-400 font-semibold uppercase text-[11px]">
+                                <tr>
+                                    <th class="p-4">Tarea / Objetivo Administrativo</th>
+                                    <th class="p-4">Responsable</th>
+                                    <th class="p-4">Prioridad</th>
+                                    <th class="p-4">Fecha Límite</th>
+                                    <th class="p-4">Estado</th>
+                                    <th class="p-4">Observaciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800">
+                                <tr>
+                                    <td class="p-4 font-bold text-slate-200">Averiguar presupuesto de válvulas de presión de 4"</td>
+                                    <td class="p-4">Lic. Romina Díaz</td>
+                                    <td class="p-4"><span class="bg-red-500/10 text-red-400 px-2 py-0.5 rounded text-[10px] font-bold">ALTA</span></td>
+                                    <td class="p-4 font-mono text-slate-300">30/05/2026</td>
+                                    <td class="p-4"><span class="bg-yellow-500/10 text-yellow-400 px-2 py-0.5 rounded text-xs font-bold">En Proceso</span></td>
+                                    <td class="p-4 text-slate-400">Esperando cotización del importador de BsAs.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 font-bold text-slate-200">Buscar capacitaciones en Seguridad Química en Pozo</td>
+                                    <td class="p-4">Ing. Raúl Castro</td>
+                                    <td class="p-4"><span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded text-[10px] font-bold">BAJA</span></td>
+                                    <td class="p-4 font-mono text-slate-300">15/06/2026</td>
+                                    <td class="p-4"><span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded text-xs font-bold">Planificado</span></td>
+                                    <td class="p-4 text-slate-400">Coordinando fechas disponibles con la ART local.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- NOVEDAD: ALQUILERES, VENTAS Y ESTANQUEIDAD -->
+                <section id="tab-equipos" class="tab-content hidden space-y-4">
+                    <h2 class="text-xl font-bold text-white">Control de Flota: Alquileres, Ventas e Inventario</h2>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs md:text-sm">
+                                <thead class="bg-slate-800/50 border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[11px]">
+                                    <tr>
+                                        <th class="p-4">Cód. Equipo</th>
+                                        <th class="p-4">Estado Flota</th>
+                                        <th class="p-4">Empresa (Cliente)</th>
+                                        <th class="p-4">Locación / Yacimiento</th>
+                                        <th class="p-4">Fecha Salida</th>
+                                        <th class="p-4">Fecha Devolución</th>
+                                        <th class="p-4 text-amber-500">Prueba de Estanqueidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    <tr class="bg-red-500/5">
+                                        <td class="p-4"><span onclick="openEquipmentHistory('PILETA-102')" class="font-mono font-bold text-amber-500 border-b border-dashed border-amber-500 cursor-pointer">PILETA-102</span></td>
+                                        <td class="p-4"><span class="bg-rose-500/10 text-red-400 px-2 py-0.5 rounded text-[10px] font-bold uppercase">ALQUILADO</span></td>
+                                        <td class="p-4 text-white font-semibold">YPF S.A.</td>
+                                        <td class="p-4 text-slate-300">Añelo, Vaca Muerta</td>
+                                        <td class="p-4 font-mono">10/01/2026</td>
+                                        <td class="p-4 font-mono font-bold text-red-400">05/06/2026</td>
+                                        <td class="p-4 text-emerald-400 font-bold">✓ Vigente (04/01/2026)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4"><span onclick="openEquipmentHistory('CISTERNA-05')" class="font-mono font-bold text-amber-500 border-b border-dashed border-amber-500 cursor-pointer">CISTERNA-05</span></td>
+                                        <td class="p-4"><span class="bg-rose-500/10 text-red-400 px-2 py-0.5 rounded text-[10px] font-bold uppercase">ALQUILADO</span></td>
+                                        <td class="p-4 text-white font-semibold">Vista Energy</td>
+                                        <td class="p-4 text-slate-300">Bajada del Palo Oeste</td>
+                                        <td class="p-4 font-mono">15/03/2026</td>
+                                        <td class="p-4 font-mono text-slate-400">15/09/2026</td>
+                                        <td class="p-4 text-emerald-400 font-bold">✓ Vigente (10/03/2026)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4"><span onclick="openEquipmentHistory('PILETA-204')" class="font-mono font-bold text-amber-500 border-b border-dashed border-amber-500 cursor-pointer">PILETA-204</span></td>
+                                        <td class="p-4"><span class="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded text-[10px] font-bold uppercase">EN MANTENIMIENTO</span></td>
+                                        <td class="p-4 text-slate-500">---</td>
+                                        <td class="p-4 text-slate-500">Taller Base Central</td>
+                                        <td class="p-4 font-mono">---</td>
+                                        <td class="p-4 font-mono text-slate-500">---</td>
+                                        <td class="p-4 text-red-400 font-bold">⚠️ VENCIDO (Requiere Test)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4"><span onclick="openEquipmentHistory('CISTERNA-12')" class="font-mono font-bold text-amber-500 border-b border-dashed border-amber-500 cursor-pointer">CISTERNA-12</span></td>
+                                        <td class="p-4"><span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded text-[10px] font-bold uppercase">DISPONIBLE</span></td>
+                                        <td class="p-4 text-slate-500">---</td>
+                                        <td class="p-4 text-slate-500">Playón de Guarda</td>
+                                        <td class="p-4 font-mono">---</td>
+                                        <td class="p-4 font-mono text-slate-500">---</td>
+                                        <td class="p-4 text-emerald-400 font-bold">✓ Vigente (18/05/2026)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4"><span onclick="openEquipmentHistory('CISTERNA-10')" class="font-mono font-bold text-amber-500 border-b border-dashed border-amber-500 cursor-pointer">CISTERNA-10</span></td>
+                                        <td class="p-4"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-[10px] font-bold uppercase">VENDIDO</span></td>
+                                        <td class="p-4 text-slate-300">Pluspetrol</td>
+                                        <td class="p-4 text-slate-500">Base Centenario</td>
+                                        <td class="p-4 font-mono">20/05/2026</td>
+                                        <td class="p-4 font-mono text-slate-500">---</td>
+                                        <td class="p-4 text-slate-400">Finalizado en Entrega</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PESTAÑA: PEDIDO DE MATERIALES CON DETALLE EN MODAL -->
+                <section id="tab-materiales-enc" class="tab-content hidden space-y-4">
+                    <h2 class="text-xl font-bold text-white">Solicitudes Internas de Materiales</h2>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <table class="w-full text-left border-collapse text-xs md:text-sm">
+                            <thead class="bg-slate-800/50 border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-4">Operario</th>
+                                    <th class="p-4">Equipo Destino</th>
+                                    <th class="p-4">Cant. Items Solicitados</th>
+                                    <th class="p-4">Estado Interno</th>
+                                    <th class="p-4 text-right">Ver Detalles</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-pedidos-admin-body" class="divide-y divide-slate-800">
+                                <tr class="hover:bg-slate-800/30 transition-all">
+                                    <td class="p-4 font-bold">Juan Pérez</td>
+                                    <td class="p-4 font-mono text-amber-400">PILETA-102</td>
+                                    <td class="p-4">3 materiales distintos</td>
+                                    <td class="p-4"><span class="bg-amber-500/10 text-amber-500 px-2.5 py-1 rounded-full text-xs font-bold">Pendiente de Revisión</span></td>
+                                    <td class="p-4 text-right">
+                                        <button onclick="openPedidoDetailModal('Juan Pérez', 'PILETA-102', ['Electrodos Conarc 7018 - 2 Cajas', 'Brida Slip-On 4 pulgadas - 2 unidades', 'Pintura Base Epoxi - 20 Litros'])" class="bg-blue-600 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">Revisar Materiales</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- NOVEDAD: SECCIÓN DE GRÁFICOS Y REPORTES -->
+                <section id="tab-graficos" class="tab-content hidden space-y-6">
+                    <h2 class="text-xl font-bold text-white">Análisis de Operaciones y Flota</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Grafico de Ocupación de Flota -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Distribución de Flota Comercial</h3>
+                            <div class="space-y-3 pt-2">
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1"><span>Alquilado (Ocupación en Pozo)</span><span class="font-bold text-red-400">60%</span></div>
+                                    <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden"><div class="w-[60%] h-full bg-red-500"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1"><span>Disponible (Listo en Playón)</span><span class="font-bold text-blue-400">25%</span></div>
+                                    <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden"><div class="w-[25%] h-full bg-blue-500"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1"><span>En Mantenimiento técnico / Estanqueidad</span><span class="font-bold text-amber-400">15%</span></div>
+                                    <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden"><div class="w-[15%] h-full bg-amber-500"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico de Rendimiento de Fabricación -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Eficiencia de Horas Estimadas vs Reales</h3>
+                            <div class="space-y-3 pt-2">
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1"><span>PILETA-102 (Desviación menor por falta chapa)</span><span class="font-bold text-amber-500">+8 hrs</span></div>
+                                    <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden"><div class="w-[85%] h-full bg-amber-500"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1"><span>CISTERNA-05 (A tiempo en calandrado)</span><span class="font-bold text-emerald-400">A Tiempo</span></div>
+                                    <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden"><div class="w-[100%] h-full bg-emerald-500"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PESTAÑA: CONVERSACIONES ENCARGADO -->
+                <section id="tab-conversaciones-enc" class="tab-content hidden space-y-4">
+                    <h2 class="text-xl font-bold text-white">Canales de Conversación Interna</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-[55vh]">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+                            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Canales Activos</h3>
+                            <div class="bg-blue-600/10 border border-blue-500 p-3 rounded-xl cursor-pointer">
+                                <p class="text-xs font-bold text-blue-400"># Central-Taller</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5 truncate">Tú: Muchachos, recuerden registrar bien...</p>
+                            </div>
+                        </div>
+                        <div class="col-span-2 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col overflow-hidden">
+                            <div id="chat-box-enc" class="flex-1 p-4 space-y-3 overflow-y-auto text-xs">
+                                <div class="bg-slate-800 p-2 rounded-xl max-w-[70%]">
+                                    <p class="font-bold text-amber-400">Juan Pérez (Operario)</p>
+                                    <p class="text-slate-300 mt-0.5">Listo jefe, ahí mandé también el pedido de electrodos que nos están faltando.</p>
+                                </div>
+                            </div>
+                            <div class="p-3 border-t border-slate-800 bg-slate-950 flex gap-2">
+                                <input type="text" id="chat-input-enc" placeholder="Escribir mensaje al taller..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 text-xs text-white focus:outline-none">
+                                <button onclick="enviarMensaje('enc')" class="bg-amber-500 text-slate-950 px-4 rounded-xl font-bold text-xs cursor-pointer">Enviar</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+
+    <!-- ==================== NOVEDAD: MODAL GLOBAL DEL HISTORIAL COMPLETO DE EQUIPO ==================== -->
+    <div id="modal-historial" class="hidden fixed inset-0 bg-slate-950/80 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-2xl p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeEquipmentHistory()" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div>
+                <span class="text-[10px] font-bold text-amber-500 tracking-widest uppercase block">Trazabilidad de Activo</span>
+                <h3 id="modal-eq-id" class="text-2xl font-black text-white mt-0.5">---</h3>
+                <p id="modal-eq-desc" class="text-xs text-slate-400 mt-0.5">---</p>
+            </div>
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
+                <span class="font-bold text-slate-300">Último Ensayo de Estanqueidad Habilitante:</span>
+                <span id="modal-eq-estanqueidad" class="font-extrabold px-2.5 py-1 rounded text-xs">---</span>
+            </div>
+            <details class="group bg-slate-950 rounded-xl border border-slate-800 overflow-hidden" open>
+                <summary class="p-3 font-bold text-xs text-slate-300 flex justify-between items-center cursor-pointer select-none">
+                    <span><i data-lucide="history" class="w-3.5 h-3.5 inline mr-1 text-amber-500"></i> Historial de Alquileres</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <div id="modal-eq-renta-list" class="p-3 border-t border-slate-900 text-xs text-slate-400 space-y-2"></div>
+            </details>
+            <details class="group bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                <summary class="p-3 font-bold text-xs text-slate-300 flex justify-between items-center cursor-pointer select-none">
+                    <span><i data-lucide="wrench" class="w-3.5 h-3.5 inline mr-1 text-amber-500"></i> Mantenimientos Realizados</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <div id="modal-eq-maint-list" class="p-3 border-t border-slate-900 text-xs text-slate-400 space-y-2"></div>
+            </details>
+        </div>
+    </div>
+
+
+    <!-- ==================== NOVEDAD: MODAL DETALLE DE PEDIDOS DE MATERIALES ==================== -->
+    <div id="modal-pedido-detalle" class="hidden fixed inset-0 bg-slate-950/80 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closePedidoDetailModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div>
+                <h3 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="shopping-bag" class="text-amber-500"></i> Solicitud de Materiales Agrupada</h3>
+                <p class="text-xs text-slate-400 mt-1">Pedido enviado por: <span id="modal-ped-operario" class="font-bold text-slate-200">---</span> para <span id="modal-ped-destino" class="font-mono text-amber-400 font-bold">---</span></p>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Items solicitados:</p>
+                <ul id="modal-ped-items-list" class="space-y-2 text-xs text-slate-200 divide-y divide-slate-900">
+                    <!-- Dinámico -->
+                </ul>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="alert('Pedido Autorizado para el circuito de compras.'); closePedidoDetailModal();" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-xl text-xs cursor-pointer">Aprobar Todo</button>
+                <button onclick="closePedidoDetailModal()" class="bg-slate-800 text-slate-400 font-bold py-2 px-4 rounded-xl text-xs cursor-pointer">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== LOGICA DE CONTROL INTERACTIVO ==================== -->
+    <script>
+        lucide.createIcons();
+
+        // Base de Datos Estructural del Historial de Flota
+        const DB_EQUIPOS = {
+            "PILETA-102": {
+                desc: "Pileta de contención de crudo pesada de 100bbl con rompeolas internos reforzados.",
+                estanqueidad: "✓ APROBADO (04/01/2026) — Ensayo Hidráulico Conforme",
+                status: "ok",
+                alquileres: [
+                    { empresa: "YPF S.A.", fechas: "10/01/2026 - Presente", locacion: "Añelo, Pozo LLL-204 (Vaca Muerta)" },
+                    { empresa: "Pan American Energy", fechas: "04/08/2025 - 15/12/2025", locacion: "Cerro Dragón" }
+                ],
+                mantenimientos: [{ tipo: "Ultrasonido en costuras de base", fecha: "04/01/2026", detalle: "Control preventivo de fisuras previo a salida." }]
+            },
+            "CISTERNA-05": {
+                desc: "Cisterna cilíndrica para transporte de hidrocarburos de 35.000L.",
+                estanqueidad: "✓ APROBADO (10/03/2026) — Calibración de gomas y válvulas",
+                status: "ok",
+                alquileres: [{ empresa: "Vista Energy", fechas: "15/03/2026 - Presente", locacion: "Bajada del Palo Oeste" }],
+                mantenimientos: [{ tipo: "Cambio de empaquetaduras de escotilla", fecha: "09/03/2026", detalle: "Reemplazo de elastómeros por desgaste natural." }]
+            },
+            "PILETA-204": {
+                desc: "Pileta abierta estándar para lodos de perforación.",
+                estanqueidad: "⚠️ VENCIDO (Último control técnico: Mayo 2025)",
+                status: "error",
+                alquileres: [{ empresa: "Pluspetrol", fechas: "01/06/2025 - 01/11/2025", locacion: "Yacimiento Centenario" }],
+                mantenimientos: [{ tipo: "Reparación de fisura estructural", fecha: "20/05/2026", detalle: "Ingreso a taller por reporte de operario. Esperando materiales." }]
+            },
+            "CISTERNA-12": {
+                desc: "Cisterna Tanque Estacionaria para almacenamiento de agua industrial.",
+                estanqueidad: "✓ APROBADO (18/05/2026) — Habilitado para carga de lodos",
+                status: "ok",
+                alquileres: [],
+                mantenimientos: [{ tipo: "Lavado químico interior de tanque", fecha: "17/05/2026", detalle: "Eliminación de incrustaciones calcáreas." }]
+            }
+        };
+
+        // Cronómetro
+        let timerInterval = null;
+        let timerSeconds = 8140;
+        function updateTimerDisplay() {
+            let hrs = Math.floor(timerSeconds / 3600); let mins = Math.floor((timerSeconds % 3600) / 60); let secs = timerSeconds % 60;
+            let formatted = (hrs<10?"0"+hrs:hrs)+":"+(mins<10?"0"+mins:mins)+":"+(secs<10?"0"+secs:secs);
+            document.querySelectorAll('#op-timer, #enc-op-timer').forEach(el => el.innerText = formatted);
+        }
+        function toggleTimer(start) {
+            const btnStart = document.getElementById('btn-start'); const btnStop = document.getElementById('btn-stop'); const statusText = document.getElementById('op-status-text'); const badgeEnc = document.getElementById('enc-op-badge');
+            if(start) {
+                btnStart.className = "bg-slate-800 text-slate-500 font-bold py-2 rounded-xl text-xs cursor-not-allowed"; btnStart.disabled = true;
+                btnStop.className = "bg-amber-500 text-slate-950 font-bold py-2 rounded-xl text-xs cursor-pointer shadow-lg"; btnStop.disabled = false;
+                statusText.innerText = "PRODUCCIÓN EN MARCHA"; statusText.className = "text-[9px] text-emerald-400 font-bold block tracking-widest mb-1 animate-pulse";
+                if(badgeEnc) { badgeEnc.innerText = "En Proceso"; badgeEnc.className = "bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-xs font-bold uppercase"; }
+                timerInterval = setInterval(() => { timerSeconds++; updateTimerDisplay(); }, 1000);
+            } else {
+                btnStop.className = "bg-slate-800 text-slate-500 font-bold py-2 rounded-xl text-xs cursor-not-allowed"; btnStop.disabled = true;
+                btnStart.className = "bg-emerald-600 font-bold text-white py-2 rounded-xl text-xs cursor-pointer"; btnStart.disabled = false;
+                statusText.innerText = "PAUSADO"; statusText.className = "text-[9px] text-slate-500 font-bold block tracking-widest mb-1";
+                if(badgeEnc) { badgeEnc.innerText = "Pausado"; badgeEnc.className = "bg-slate-800 text-slate-400 px-2 py-0.5 rounded text-xs font-bold uppercase"; }
+                clearInterval(timerInterval);
+            }
+        }
+
+        // Reporte de Observaciones (Operario -> Admin)
+        function reportarObs(equipo, inputId) {
+            const txt = document.getElementById(inputId).value.trim();
+            if(!txt) return;
+            const target = document.getElementById(`admin-obs-text-${equipo}`);
+            if(target) {
+                target.innerText = txt;
+                target.className = "text-xs text-red-400 font-bold animate-pulse";
+            }
+            alert(`Reportado al Admin para el equipo ${equipo}:\n"${txt}"`);
+            document.getElementById(inputId).value = '';
+        }
+
+        // Lógica de Pedido Múltiple de Materiales
+        let listaMaterialesCargados = [];
+        function addItemAList() {
+            const nom = document.getElementById('input-item-nom').value.trim();
+            const qty = document.getElementById('input-item-qty').value.trim();
+            if(!nom || !qty) return;
+            listaMaterialesCargados.push({ nom, qty });
+            document.getElementById('input-item-nom').value = '';
+            document.getElementById('input-item-qty').value = '';
+            renderListaMaterialesOp();
+        }
+        function renderListaMaterialesOp() {
+            const ul = document.getElementById('lista-materiales-op');
+            if(listaMaterialesCargados.length === 0) {
+                ul.innerHTML = `<li class="text-slate-500 italic text-[11px]">Lista vacía. Agrega materiales arriba.</li>`;
+                return;
+            }
+            ul.innerHTML = listaMaterialesCargados.map((item, index) => `
+                <li class="flex justify-between items-center py-1 border-b border-slate-900 text-[11px]">
+                    <span>• ${item.nom} (Cant: <strong>${item.qty}</strong>)</span>
+                    <button onclick="listaMaterialesCargados.splice(${index},1); renderListaMaterialesOp();" class="text-red-400 px-1 font-bold">X</button>
+                </li>
+            `).join('');
+        }
+        function enviarPedidoAgrupado() {
+            const dest = document.getElementById('mat-destino-multi').value.trim();
+            if(!dest || listaMaterialesCargados.length === 0) { alert("Completa el equipo destino y carga materiales."); return; }
+            
+            // Insertar dinámicamente en la tabla del administrador
+            const tbody = document.getElementById('tabla-pedidos-admin-body');
+            const arrTextArray = listaMaterialesCargados.map(i => `${i.nom} - ${i.qty}`);
+            const nuevaFila = document.createElement('tr');
+            nuevaFila.className = "hover:bg-slate-800/30 transition-all border-b border-slate-800";
+            nuevaFila.innerHTML = `
+                <td class="p-4 font-bold">Juan Pérez</td>
+                <td class="p-4 font-mono text-amber-400">${dest}</td>
+                <td class="p-4">${listaMaterialesCargados.length} materiales cargados</td>
+                <td class="p-4"><span class="bg-amber-500/10 text-amber-500 px-2.5 py-1 rounded-full text-xs font-bold">Pendiente de Revisión</span></td>
+                <td class="p-4 text-right">
+                    <button onclick="openPedidoDetailModal('Juan Pérez', '${dest}', ${JSON.stringify(arrTextArray)})" class="bg-blue-600 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">Revisar Materiales</button>
+                </td>
+            `;
+            tbody.insertBefore(nuevaFila, tbody.firstChild);
+            
+            alert("¡Pedido múltiple enviado a la oficina!");
+            listaMaterialesCargados = [];
+            document.getElementById('mat-destino-multi').value = '';
+            renderListaMaterialesOp();
+        }
+
+        // Modales de Detalle de Materiales para el Admin
+        function openPedidoDetailModal(operario, destino, itemsArray) {
+            document.getElementById('modal-ped-operario').innerText = operario;
+            document.getElementById('modal-ped-destino').innerText = destino;
+            document.getElementById('modal-ped-items-list').innerHTML = itemsArray.map(i => `<li class="py-1.5">• ${i}</li>`).join('');
+            document.getElementById('modal-pedido-detalle').classList.remove('hidden');
+        }
+        function closePedidoDetailModal() {
+            document.getElementById('modal-pedido-detalle').classList.add('hidden');
+        }
+
+        // Modal de Trazabilidad Histórica de Equipos
+        function openEquipmentHistory(codigo) {
+            const data = DB_EQUIPOS[codigo];
+            if(!data) { alert("Historial técnico disponible solo para equipos registrados en catálogo."); return; }
+            document.getElementById('modal-eq-id').innerText = codigo;
+            document.getElementById('modal-eq-desc').innerText = data.desc;
+            document.getElementById('modal-eq-estanqueidad').innerText = data.status === 'ok'?'APROBADO VIGENTE':'REVISIÓN OBLIGATORIA';
+            document.getElementById('modal-eq-estanqueidad').className = data.status === 'ok'?'text-emerald-400 font-extrabold bg-emerald-500/10 px-2.5 py-1 rounded' : 'text-red-400 font-extrabold bg-red-500/10 px-2.5 py-1 rounded animate-pulse';
+            
+            document.getElementById('modal-eq-renta-list').innerHTML = data.alquileres.length === 0 ? `<p class="text-slate-500 italic text-[11px]">Sin historial de rentas (Equipo en stock inicial o fabricación).</p>`:
+                data.alquileres.map(a => `<div class="border-b border-slate-900 pb-1.5 last:border-0"><p class="font-bold text-slate-200">${a.empresa}</p><p class="text-[11px] text-slate-400">Plazo: ${a.fechas} | Ubicación: ${a.locacion}</p></div>`).join('');
+            
+            document.getElementById('modal-eq-maint-list').innerHTML = data.mantenimientos.map(m => `<div><p class="font-bold text-amber-500">${m.tipo} (${m.fecha})</p><p class="text-[11px] text-slate-400">${m.detalle}</p></div>`).join('');
+            document.getElementById('modal-historial').classList.remove('hidden');
+        }
+        function closeEquipmentHistory() { document.getElementById('modal-historial').classList.add('hidden'); }
+
+        // Navegación Estructurada
+        function switchRole(role) {
+            document.getElementById('screen-role-selector').classList.add('hidden');
+            if(role === 'operario') { document.getElementById('screen-operario').classList.remove('hidden'); toggleOpSubView('home'); }
+            else { document.getElementById('screen-encargado').classList.remove('hidden'); switchTab('tab-proyectos-operativos'); }
+        }
+        function logout() {
+            document.getElementById('screen-operario').classList.add('hidden'); document.getElementById('screen-encargado').classList.add('hidden');
+            document.getElementById('screen-role-selector').classList.remove('hidden'); clearInterval(timerInterval);
+        }
+        function toggleOpSubView(view) {
+            if(view === 'home') { document.getElementById('op-sub-home').classList.remove('hidden'); document.getElementById('op-sub-chat').classList.add('hidden'); document.getElementById('nav-op-home').className = "flex flex-col items-center justify-center text-amber-500 cursor-pointer"; document.getElementById('nav-op-chat').className = "flex flex-col items-center justify-center text-slate-400 cursor-pointer"; }
+            else { document.getElementById('op-sub-home').classList.add('hidden'); document.getElementById('op-sub-chat').classList.remove('hidden'); document.getElementById('nav-op-home').className = "flex flex-col items-center justify-center text-slate-400 cursor-pointer"; document.getElementById('nav-op-chat').className = "flex flex-col items-center justify-center text-amber-500 cursor-pointer"; }
+        }
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                if(btn.getAttribute('data-target') === tabId) { btn.className = "nav-tab w-full flex items-center gap-3 px-4 py-3 bg-amber-500 text-slate-950 rounded-xl font-bold text-left text-sm cursor-pointer"; }
+                else { btn.className = "nav-tab w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-medium text-left text-sm cursor-pointer"; }
+            });
+        }
+        function enviarMensaje(origin) {
+            const inputId = origin === 'op' ? 'chat-input-op' : 'chat-input-enc'; const input = document.getElementById(inputId); const msg = input.value.trim(); if(!msg) return;
+            const name = origin === 'op' ? 'Juan Pérez (Operario)' : 'Ing. Raúl (Encargado)'; const color = origin === 'op' ? 'text-amber-400' : 'text-blue-400';
+            const html = `<div class="${origin==='op'?'bg-slate-950 border border-slate-800 ml-auto text-right':'bg-slate-800 text-left'} p-2 rounded-xl max-w-[85%]"><p class="font-bold ${color}">${name}</p><p class="text-slate-300 mt-0.5">${msg}</p></div>`;
+            document.getElementById('chat-box-op').innerHTML += html; document.getElementById('chat-box-enc').innerHTML += html;
+            input.value = ''; document.getElementById('chat-box-op').scrollTop = document.getElementById('chat-box-op').scrollHeight; document.getElementById('chat-box-enc').scrollTop = document.getElementById('chat-box-enc').scrollHeight;
+        }
+    </script>
+</body>
+</html>
